@@ -1,82 +1,73 @@
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
+import ThemeToggle from "../components/ThemeToggle.jsx";
+import useTheme from "../hooks/useTheme.js";
 
-const paths = [
+const curriculum = [
   {
     number: "01",
-    name: "System design",
-    description: "Design reliable systems that scale from one user to millions.",
-    label: "THINK IN SYSTEMS",
-    color: "mint",
-    icon: (
-      <>
-        <rect x="3" y="4" width="7" height="6" rx="1.5" />
-        <rect x="14" y="14" width="7" height="6" rx="1.5" />
-        <rect x="3" y="14" width="7" height="6" rx="1.5" />
-        <path d="M10 7h3a1 1 0 0 1 1 1v6M6.5 10v4" />
-      </>
-    ),
+    category: "CORE CONCEPTS",
+    title: "The building blocks",
+    description:
+      "Learn the principles and infrastructure behind scalable services.",
+    concepts: [
+      "Interview framework",
+      "Capacity estimation",
+      "Rate limiting",
+      "Consistent hashing",
+      "Unique ID generation",
+      "Key-value stores",
+    ],
+    lessonPath: "/learn/scale-from-zero",
+    tone: "blue",
   },
   {
     number: "02",
-    name: "Data structures & algorithms",
-    description: "Build problem-solving instincts that stay with you.",
-    label: "SOLVE WITH INTENTION",
-    color: "lavender",
-    icon: (
-      <>
-        <circle cx="12" cy="5" r="2" />
-        <circle cx="6" cy="18" r="2" />
-        <circle cx="18" cy="18" r="2" />
-        <path d="M11 7 7 16M13 7l4 9M8 18h8" />
-      </>
-    ),
+    category: "WEB & SOCIAL",
+    title: "Design internet-scale products",
+    description:
+      "Explore the architecture behind familiar web and social products.",
+    concepts: [
+      "URL shortener",
+      "Web crawler",
+      "Notification service",
+      "News feed",
+      "Chat service",
+      "Search autocomplete",
+    ],
+    tone: "violet",
   },
   {
     number: "03",
-    name: "Computer networks",
-    description: "Follow a request from your browser all the way back.",
-    label: "FOLLOW THE CONNECTION",
-    color: "peach",
-    icon: (
-      <>
-        <circle cx="12" cy="12" r="3" />
-        <circle cx="5" cy="5" r="2" />
-        <circle cx="19" cy="5" r="2" />
-        <circle cx="5" cy="19" r="2" />
-        <circle cx="19" cy="19" r="2" />
-        <path d="m7 7 3 3m7-3-3 3m-7 7 3-3m7 3-3-3" />
-      </>
-    ),
+    category: "MEDIA & LOCATION",
+    title: "Build connected experiences",
+    description:
+      "Understand systems for rich media, maps, discovery, and reservations.",
+    concepts: [
+      "Video streaming",
+      "Cloud file storage",
+      "Nearby places",
+      "Maps & navigation",
+      "Nearby friends",
+      "Hotel reservations",
+    ],
+    tone: "green",
   },
   {
     number: "04",
-    name: "Machine learning",
-    description: "Make sense of models, data, and the patterns between them.",
-    label: "LEARN FROM DATA",
-    color: "blue",
-    icon: (
-      <>
-        <path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.64 5.64l2.12 2.12m8.48 8.48 2.12 2.12m0-12.72-2.12 2.12m-8.48 8.48-2.12 2.12" />
-        <circle cx="12" cy="12" r="5" />
-      </>
-    ),
-  },
-  {
-    number: "05",
-    name: "Deep learning",
-    description: "Unpack neural networks, one intuitive layer at a time.",
-    label: "GO A LITTLE DEEPER",
-    color: "yellow",
-    icon: (
-      <>
-        <circle cx="6" cy="7" r="2" />
-        <circle cx="6" cy="17" r="2" />
-        <circle cx="18" cy="5" r="2" />
-        <circle cx="18" cy="12" r="2" />
-        <circle cx="18" cy="19" r="2" />
-        <path d="m8 7 8-2M8 7l8 5M8 17l8-5m-8 5 8 2" />
-      </>
-    ),
+    category: "DISTRIBUTED SYSTEMS",
+    title: "Reason about data at scale",
+    description:
+      "Study the systems that move, measure, and protect critical data.",
+    concepts: [
+      "Message queues",
+      "Metrics & alerting",
+      "Ad click analytics",
+      "Payment processing",
+      "Digital wallets",
+      "Stock exchanges",
+    ],
+    tone: "amber",
   },
 ];
 
@@ -84,7 +75,7 @@ function ArrowIcon({ diagonal = false }) {
   return (
     <svg
       aria-hidden="true"
-      className="h-[18px] w-[18px]"
+      className="arrow-icon"
       viewBox="0 0 20 20"
       fill="none"
     >
@@ -97,85 +88,97 @@ function ArrowIcon({ diagonal = false }) {
   );
 }
 
-function TopicIcon({ children }) {
-  return (
-    <svg
-      aria-hidden="true"
-      className="h-7 w-7"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {children}
-    </svg>
-  );
-}
-
-function LearningMap() {
+function SystemDiagram() {
   return (
     <div
-      className="learning-map"
+      className="architecture-card"
       role="img"
-      aria-label="A visual map connecting computer science topics, from algorithms to machine learning and system design."
+      aria-label="System architecture diagram showing requests flowing from users through a load balancer to application servers, a cache, and a database."
     >
-      <div className="map-topline">
-        <span className="map-live"><span /> YOUR LEARNING MAP</span>
-        <span className="map-index">01 — 05</span>
+      <div className="architecture-toolbar">
+        <div className="window-dots" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </div>
+        <span className="architecture-file">architecture.sketch</span>
+        <span className="architecture-status">
+          <span /> SYSTEM MAP
+        </span>
       </div>
-      <div className="map-canvas">
-        <svg className="map-lines" viewBox="0 0 460 340" fill="none" aria-hidden="true">
-          <path d="M230 168 111 92M230 168 345 86M230 168 102 254M230 168 354 252" />
-          <path className="map-line-dash" d="M111 92 345 86M102 254 354 252" />
-          <circle className="map-pulse" cx="230" cy="168" r="49" />
+      <div className="diagram">
+        <svg
+          className="diagram-connections"
+          viewBox="0 0 600 360"
+          preserveAspectRatio="none"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path d="M112 180h70" />
+          <path d="M292 180h54" />
+          <path d="M416 180c36 0 28-83 64-83" />
+          <path d="M416 180c36 0 28 83 64 83" />
+          <path className="connection-dashed" d="M523 116v128" />
+          <circle className="connection-dot dot-one" r="4" cx="147" cy="180" />
+          <circle className="connection-dot dot-two" r="4" cx="320" cy="180" />
+          <circle className="connection-dot dot-three" r="4" cx="449" cy="141" />
+          <circle className="connection-dot dot-four" r="4" cx="449" cy="219" />
         </svg>
-        <div className="map-node map-node-center">
-          <span className="map-center-icon">re<span>.</span></span>
-          <span>real engineer</span>
+
+        <div className="diagram-node node-client">
+          <span className="node-glyph glyph-client" aria-hidden="true">⌘</span>
+          <span className="node-title">Client</span>
+          <span className="node-subtitle">web · mobile</span>
         </div>
-        <div className="map-node map-node-algorithms">
-          <span className="map-node-symbol">⌘</span>
-          <span>Algorithms</span>
+        <div className="diagram-node node-load-balancer">
+          <span className="node-glyph glyph-router" aria-hidden="true">⇄</span>
+          <span className="node-title">Load balancer</span>
+          <span className="node-subtitle">traffic routing</span>
         </div>
-        <div className="map-node map-node-ml">
-          <span className="map-node-symbol">✳</span>
-          <span>Machine learning</span>
+        <div className="diagram-node node-services">
+          <span className="node-glyph glyph-services" aria-hidden="true">▦</span>
+          <span className="node-title">App services</span>
+          <span className="node-subtitle">compute layer</span>
         </div>
-        <div className="map-node map-node-network">
-          <span className="map-node-symbol">◎</span>
-          <span>Networks</span>
+        <div className="diagram-node node-cache">
+          <span className="node-glyph glyph-cache" aria-hidden="true">ϟ</span>
+          <span className="node-title">Cache</span>
+          <span className="node-subtitle">fast reads</span>
         </div>
-        <div className="map-node map-node-systems">
-          <span className="map-node-symbol">▧</span>
-          <span>System design</span>
+        <div className="diagram-node node-database">
+          <span className="node-glyph glyph-database" aria-hidden="true">▤</span>
+          <span className="node-title">Database</span>
+          <span className="node-subtitle">durable storage</span>
         </div>
       </div>
-      <div className="map-caption">
-        <span>Big picture thinking,</span>
-        <span>one concept at a time <span aria-hidden="true">↗</span></span>
+      <div className="architecture-caption">
+        <span><span className="caption-dot" /> A system is more than its parts.</span>
+        <span>FOLLOW THE REQUEST <span aria-hidden="true">↗</span></span>
       </div>
-      <span className="map-scribble" aria-hidden="true">learn by connecting</span>
     </div>
   );
 }
 
 export default function Landing() {
+  const { isDarkMode, toggleTheme } = useTheme();
+
   return (
-    <div className="landing-shell">
+    <div className={`landing-shell${isDarkMode ? " dark-mode" : ""}`}>
       <header className="site-header">
         <a className="brand" href="#" aria-label="Real Engineer home">
           <span className="brand-mark" aria-hidden="true">re<span>.</span></span>
           <span className="brand-name">real<span>engineer</span></span>
         </a>
         <nav className="desktop-nav" aria-label="Main navigation">
-          <a href="#learning-paths">Learning paths</a>
-          <a href="#our-approach">Our approach</a>
+          <a href="#curriculum">Curriculum</a>
+          <a href="#approach">Our approach</a>
         </nav>
-        <a className="header-cta" href="#learning-paths">
-          Get started <ArrowIcon diagonal />
-        </a>
+        <div className="header-actions">
+          <ThemeToggle isDarkMode={isDarkMode} onToggle={toggleTheme} />
+          <a className="header-cta" href="#curriculum">
+            Explore the course <ArrowIcon diagonal />
+          </a>
+        </div>
       </header>
 
       <main>
@@ -185,108 +188,142 @@ export default function Landing() {
               className="eyebrow"
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
+              transition={{ duration: 0.45 }}
             >
               <span className="eyebrow-dot" />
-              A clearer way to learn tech
+              A practical guide to system design
             </motion.div>
             <motion.h1
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.08 }}
+              transition={{ duration: 0.6, delay: 0.06 }}
             >
-              Learn the craft.
+              Design systems
               <br />
-              <span>Become the</span>
-              <br />
-              <span className="hero-last-line">real engineer<span className="hero-period">.</span></span>
+              <span>that scale.</span>
             </motion.h1>
             <motion.p
               className="hero-description"
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
+              transition={{ duration: 0.55, delay: 0.16 }}
             >
-              The ideas behind great software, made clear. Build real understanding
-              in system design, algorithms, networking, and AI.
+              Learn to reason about the architecture behind reliable software.
+              Clear explanations, visual lessons, and the trade-offs that matter.
             </motion.p>
             <motion.div
               className="hero-actions"
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.3 }}
+              transition={{ duration: 0.5, delay: 0.25 }}
             >
-              <a className="button-primary" href="#learning-paths">
-                Explore learning paths <ArrowIcon />
+              <a className="button-primary" href="#curriculum">
+                Explore the curriculum <ArrowIcon />
               </a>
-              <span className="hero-note">Curiosity is a good place to start.</span>
+              <span className="hero-note">Build understanding, not flashcards.</span>
             </motion.div>
-            <div className="hero-social-proof" aria-label="Learn at your own pace">
-              <span className="proof-avatars" aria-hidden="true">
-                <span>R</span><span>E</span><span>↗</span>
-              </span>
-              <span>For the curious, <strong>at every level</strong></span>
+            <div className="hero-proof">
+              <span className="proof-rule" aria-hidden="true" />
+              <span>Made for engineers who want to understand <strong>the whole system.</strong></span>
             </div>
           </div>
           <motion.div
             className="hero-art-wrap"
-            initial={{ opacity: 0, y: 24, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.8, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
           >
-            <LearningMap />
+            <SystemDiagram />
           </motion.div>
-          <span className="hero-side-note" aria-hidden="true">ENGINEERING, IN FULL COLOR — BUILT FOR THE CURIOUS</span>
         </section>
 
-        <section className="topics-section" id="learning-paths">
+        <section className="curriculum-section" id="curriculum">
           <div className="section-heading">
             <div>
-              <span className="section-kicker">A STRONGER FOUNDATION STARTS HERE</span>
-              <h2>Choose your next <span>curiosity.</span></h2>
+              <span className="section-kicker">A CLEAR PATH THROUGH THE COMPLEXITY</span>
+              <h2>From first principles<br /><span>to full systems.</span></h2>
             </div>
-            <p>Five paths into the concepts that power the digital world. Follow one, or connect them all.</p>
+            <p>
+              A guided roadmap through the concepts and case studies featured
+              across Alex Xu&apos;s <em>System Design Interview</em> books.
+            </p>
           </div>
-          <div className="topic-grid">
-            {paths.map((path, index) => (
+          <div className="curriculum-grid">
+            {curriculum.map((module, index) => (
               <motion.article
-                className={`topic-card topic-${path.color}`}
-                key={path.number}
-                initial={{ opacity: 0, y: 18 }}
+                className={`curriculum-card curriculum-${module.tone}`}
+                key={module.number}
+                initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.45, delay: index * 0.07 }}
+                transition={{ duration: 0.42, delay: index * 0.07 }}
               >
-                <div className="topic-card-top">
-                  <span className="topic-icon"><TopicIcon>{path.icon}</TopicIcon></span>
-                  <span className="topic-number">{path.number}</span>
+                <div className="curriculum-card-top">
+                  <span className="module-number">{module.number}</span>
+                  <span className="module-marker" aria-hidden="true">
+                    <span />
+                  </span>
                 </div>
-                <span className="topic-label">{path.label}</span>
-                <h3>{path.name}</h3>
-                <p>{path.description}</p>
+                <span className="module-category">{module.category}</span>
+                <h3>{module.title}</h3>
+                <p>{module.description}</p>
+                <ul>
+                  {module.concepts.map((concept) => <li key={concept}>{concept}</li>)}
+                </ul>
+                {module.lessonPath && (
+                  <Link className="module-start" to={module.lessonPath}>
+                    Start lesson <ArrowIcon />
+                  </Link>
+                )}
               </motion.article>
             ))}
           </div>
-          <p className="topics-footnote">The best engineers never stop being students.</p>
         </section>
 
-        <section className="approach-section" id="our-approach">
-          <div className="approach-badge"><span /> THE REAL ENGINEER WAY</div>
-          <h2>Less memorizing.<br /><span>More getting it.</span></h2>
-          <p>
-            Understand the why behind the what. Explore big ideas through clear
-            explanations and the connections that make them stick.
-          </p>
-          <a href="#learning-paths" className="approach-link">
-            Find your starting point <ArrowIcon />
-          </a>
-          <div className="approach-doodle" aria-hidden="true">
-            <span>?</span>
-            <svg viewBox="0 0 150 70" fill="none">
-              <path d="M3 53C34 4 58 79 88 34c13-19 27-25 55-18" />
-              <path d="m132 8 12 8-13 6" />
-            </svg>
+        <section className="approach-section" id="approach">
+          <div className="approach-intro">
+            <span className="section-kicker">LEARN TO THINK LIKE A SYSTEMS ENGINEER</span>
+            <h2>Understand the<br /><span>why behind the design.</span></h2>
+            <p>
+              Great system design is not about memorizing diagrams. It is about
+              asking better questions, weighing trade-offs, and making decisions
+              you can explain.
+            </p>
           </div>
+          <div className="approach-steps">
+            <article className="approach-step">
+              <span className="step-number">01</span>
+              <div>
+                <h3>Build a mental model</h3>
+                <p>See how core components work and where they fit.</p>
+              </div>
+            </article>
+            <article className="approach-step">
+              <span className="step-number">02</span>
+              <div>
+                <h3>Follow the trade-offs</h3>
+                <p>Understand why every architecture is a set of choices.</p>
+              </div>
+            </article>
+            <article className="approach-step">
+              <span className="step-number">03</span>
+              <div>
+                <h3>Design with confidence</h3>
+                <p>Bring the ideas together to reason through real systems.</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section className="closing-section">
+          <div className="closing-orbit orbit-one" aria-hidden="true" />
+          <div className="closing-orbit orbit-two" aria-hidden="true" />
+          <span className="closing-kicker"><span /> YOUR NEXT DESIGN STARTS HERE</span>
+          <h2>Think beyond<br /><span>the diagram.</span></h2>
+          <p>Build the understanding to design what comes next.</p>
+          <a className="button-primary closing-button" href="#curriculum">
+            Explore system design <ArrowIcon />
+          </a>
         </section>
       </main>
 
@@ -295,7 +332,7 @@ export default function Landing() {
           <span className="brand-mark" aria-hidden="true">re<span>.</span></span>
           <span className="brand-name">real<span>engineer</span></span>
         </a>
-        <span className="footer-note">Made for people who want to know how it works.</span>
+        <span className="footer-note">System design, explained with clarity.</span>
         <span className="footer-copyright">© {new Date().getFullYear()} real engineer</span>
       </footer>
     </div>

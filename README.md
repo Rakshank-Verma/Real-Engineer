@@ -1,8 +1,8 @@
 # Real Engineer
 
-A welcoming starting point for learning the ideas behind great software:
-system design, data structures and algorithms, computer networks, machine
-learning, and deep learning.
+A focused learning platform for system design. Explore the principles,
+components, and trade-offs behind reliable, scalable software through a
+structured curriculum and clear visual explanations.
 
 ## Run it
 
@@ -15,8 +15,10 @@ Open the URL Vite prints (usually http://localhost:5173).
 
 ## Structure
 
-- `src/pages/` – page components, including the landing page
-- `src/components/` – reusable UI and animation components
-- `src/data/topics.js` – registry for future topic lessons
-- `src/styles/global.css` – global styles and responsive landing-page styling
+- `src/pages/` – page components, including the system design landing page
+- `src/pages/ScaleFromZero.jsx` – original interactive lesson on scaling a system
+- `src/components/` – reusable UI, theme, and animation components
+- `src/hooks/useTheme.js` – shared persisted light/dark theme preference
+- `src/data/topics.js` – registry for future lesson content
+- `src/styles/global.css` – global and responsive landing-page styling
 - `index.html` – document metadata and font loading
