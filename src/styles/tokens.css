@@ -1,0 +1,105 @@
+/*
+ * Design tokens shared by every page.
+ *
+ * Light: warm "paper" neutrals with soft ink, so long reading doesn't glare.
+ * Dark: soft slate (not near-black) with gently dimmed text to reduce glare.
+ * Every text colour here meets WCAG AA (4.5:1) on bg, bg-soft and surface.
+ */
+:root {
+  /* Type */
+  --font-display: "Lexend", "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --text-xs: 12.5px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-read: 17.5px; /* lesson prose */
+  --text-lg: 19px;
+  --leading-read: 1.75;
+  --measure: 76ch; /* comfortable line length for prose */
+
+  /* Surfaces */
+  --bg: #faf9f6;
+  --bg-soft: #f4f2ed;
+  --bg-sunken: #ecebe5;
+  --surface: #ffffff;
+
+  /* Text */
+  --ink: #1f2330;
+  --ink-2: #464c5b;
+  --muted: #676e7d;
+
+  /* Lines */
+  --line: #e7e4dc;
+  --line-strong: #d3cfc5;
+
+  /* Accent: a calm indigo */
+  --accent: #4255c4;
+  --accent-ink: #33449f;
+  --accent-soft: #ecedfa;
+  --on-accent: #ffffff;
+
+  /* Semantic tones */
+  --green: #2c7656;
+  --green-soft: #e4f1e9;
+  --amber: #8f5e0f;
+  --amber-soft: #f8eed9;
+  --rose: #ac3f5a;
+  --rose-soft: #f8e8ec;
+  --violet: #6550b5;
+  --violet-soft: #eeebf8;
+  --packet: #e9a21a;
+
+  --shadow-sm: 0 1px 2px rgb(31 35 48 / 5%);
+  --shadow: 0 10px 30px rgb(31 35 48 / 7%);
+
+  color-scheme: light;
+}
+
+html.theme-dark {
+  /* Soft slate rather than near-black: less contrast against bright text,
+     so long reading sessions are easier on the eyes. */
+  --bg: #1c1f26;
+  --bg-soft: #21252d;
+  --bg-sunken: #181a20;
+  --surface: #262a33;
+
+  --ink: #dcdfe5;
+  --ink-2: #bcc1ca;
+  --muted: #9aa1ae;
+
+  --line: #323743;
+  --line-strong: #434956;
+
+  --accent: #9aa9ef;
+  --accent-ink: #b9c3f4;
+  --accent-soft: #2a3046;
+  --on-accent: #1a1d24;
+
+  --green: #7cc4a1;
+  --green-soft: #24342d;
+  --amber: #d8b06a;
+  --amber-soft: #352e21;
+  --rose: #e39cad;
+  --rose-soft: #3b2a32;
+  --violet: #b3a7e8;
+  --violet-soft: #312c46;
+  --packet: #eeb64e;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 22%);
+  --shadow: 0 14px 34px rgb(0 0 0 / 26%);
+
+  color-scheme: dark;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: 1.6;
+  font-feature-settings: "cv11", "ss03"; /* Inter: simpler a, rounder quotes */
+  transition: background-color 200ms ease, color 200ms ease;
+}

@@ -2,74 +2,7 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import ThemeToggle from "../components/ThemeToggle.jsx";
 import useTheme from "../hooks/useTheme.js";
-
-const curriculum = [
-  {
-    number: "01",
-    category: "CORE CONCEPTS",
-    title: "The building blocks",
-    description:
-      "Learn the principles and infrastructure behind scalable services.",
-    concepts: [
-      "Interview framework",
-      "Capacity estimation",
-      "Rate limiting",
-      "Consistent hashing",
-      "Unique ID generation",
-      "Key-value stores",
-    ],
-    lessonPath: "/learn/scale-from-zero",
-    tone: "blue",
-  },
-  {
-    number: "02",
-    category: "WEB & SOCIAL",
-    title: "Design internet-scale products",
-    description:
-      "Explore the architecture behind familiar web and social products.",
-    concepts: [
-      "URL shortener",
-      "Web crawler",
-      "Notification service",
-      "News feed",
-      "Chat service",
-      "Search autocomplete",
-    ],
-    tone: "violet",
-  },
-  {
-    number: "03",
-    category: "MEDIA & LOCATION",
-    title: "Build connected experiences",
-    description:
-      "Understand systems for rich media, maps, discovery, and reservations.",
-    concepts: [
-      "Video streaming",
-      "Cloud file storage",
-      "Nearby places",
-      "Maps & navigation",
-      "Nearby friends",
-      "Hotel reservations",
-    ],
-    tone: "green",
-  },
-  {
-    number: "04",
-    category: "DISTRIBUTED SYSTEMS",
-    title: "Reason about data at scale",
-    description:
-      "Study the systems that move, measure, and protect critical data.",
-    concepts: [
-      "Message queues",
-      "Metrics & alerting",
-      "Ad click analytics",
-      "Payment processing",
-      "Digital wallets",
-      "Stock exchanges",
-    ],
-    tone: "amber",
-  },
-];
+import { chapters, modules } from "../data/course.js";
 
 function ArrowIcon({ diagonal = false }) {
   return (
@@ -170,14 +103,15 @@ export default function Landing() {
           <span className="brand-name">real<span>engineer</span></span>
         </a>
         <nav className="desktop-nav" aria-label="Main navigation">
+          <Link to="/learn">Course</Link>
           <a href="#curriculum">Curriculum</a>
           <a href="#approach">Our approach</a>
         </nav>
         <div className="header-actions">
           <ThemeToggle isDarkMode={isDarkMode} onToggle={toggleTheme} />
-          <a className="header-cta" href="#curriculum">
-            Explore the course <ArrowIcon diagonal />
-          </a>
+          <Link className="header-cta" to="/learn">
+            Start learning <ArrowIcon diagonal />
+          </Link>
         </div>
       </header>
 
@@ -217,10 +151,12 @@ export default function Landing() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.25 }}
             >
-              <a className="button-primary" href="#curriculum">
-                Explore the curriculum <ArrowIcon />
+              <Link className="button-primary" to="/learn">
+                Start learning <ArrowIcon />
+              </Link>
+              <a className="hero-note hero-note-link" href="#curriculum">
+                Or browse all {chapters.length} chapters ↓
               </a>
-              <span className="hero-note">Build understanding, not flashcards.</span>
             </motion.div>
             <div className="hero-proof">
               <span className="proof-rule" aria-hidden="true" />
@@ -244,15 +180,16 @@ export default function Landing() {
               <h2>From first principles<br /><span>to full systems.</span></h2>
             </div>
             <p>
-              A guided roadmap through the concepts and case studies featured
-              across Alex Xu&apos;s <em>System Design Interview</em> books.
+              {chapters.length} animated chapters following Alex Xu&apos;s{" "}
+              <em>System Design Interview</em> (Vol. 1), each with a walkthrough,
+              simulations and a quick check.
             </p>
           </div>
           <div className="curriculum-grid">
-            {curriculum.map((module, index) => (
+            {modules.map((module, index) => (
               <motion.article
                 className={`curriculum-card curriculum-${module.tone}`}
-                key={module.number}
+                key={module.id}
                 initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
@@ -268,13 +205,15 @@ export default function Landing() {
                 <h3>{module.title}</h3>
                 <p>{module.description}</p>
                 <ul>
-                  {module.concepts.map((concept) => <li key={concept}>{concept}</li>)}
+                  {module.chapters.map((chapter) => (
+                    <li key={chapter.id}>
+                      <Link to={`/learn/${chapter.id}`}>{chapter.short}</Link>
+                    </li>
+                  ))}
                 </ul>
-                {module.lessonPath && (
-                  <Link className="module-start" to={module.lessonPath}>
-                    Start lesson <ArrowIcon />
-                  </Link>
-                )}
+                <Link className="module-start" to={`/learn/${module.chapters[0].id}`}>
+                  Start module <ArrowIcon />
+                </Link>
               </motion.article>
             ))}
           </div>
@@ -321,9 +260,9 @@ export default function Landing() {
           <span className="closing-kicker"><span /> YOUR NEXT DESIGN STARTS HERE</span>
           <h2>Think beyond<br /><span>the diagram.</span></h2>
           <p>Build the understanding to design what comes next.</p>
-          <a className="button-primary closing-button" href="#curriculum">
-            Explore system design <ArrowIcon />
-          </a>
+          <Link className="button-primary closing-button" to="/learn">
+            Start the course <ArrowIcon />
+          </Link>
         </section>
       </main>
 

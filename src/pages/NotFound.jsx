@@ -1,11 +1,19 @@
 import { Link } from "react-router-dom";
+import AppHeader from "../components/learn/AppHeader.jsx";
 
 export default function NotFound() {
   return (
-    <div className="grid min-h-[100svh] place-content-center gap-2 p-6">
-      <h1 className="m-0 font-display">Page not found</h1>
-      <p className="m-0">This page doesn’t exist yet.</p>
-      <Link to="/">Back to the home page</Link>
+    <div className="app-shell">
+      <AppHeader />
+      <main className="not-found">
+        <span className="chapter-kicker"><span className="kicker-dot" aria-hidden="true" /> 404</span>
+        <h1>This page doesn&apos;t exist.</h1>
+        <p className="chapter-summary">The link may be outdated. The full course is one click away.</p>
+        <div className="not-found-actions">
+          <Link className="btn btn-primary" to="/learn">Go to the course</Link>
+          <Link className="btn btn-ghost" to="/">Home</Link>
+        </div>
+      </main>
     </div>
   );
 }

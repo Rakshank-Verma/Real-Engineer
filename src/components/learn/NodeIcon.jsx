@@ -1,0 +1,125 @@
+// Small 20×20 line icons used inside diagram nodes. Drawn with the current stroke colour.
+const paths = {
+  client: (
+    <>
+      <rect x="2.5" y="3.5" width="15" height="10" rx="1.5" />
+      <path d="M7 17h6M10 13.5V17" />
+    </>
+  ),
+  mobile: (
+    <>
+      <rect x="5.5" y="2" width="9" height="16" rx="2" />
+      <path d="M9 15h2" />
+    </>
+  ),
+  user: (
+    <>
+      <circle cx="10" cy="6.5" r="3.3" />
+      <path d="M3.5 17.5c.8-3.4 3.4-5.2 6.5-5.2s5.7 1.8 6.5 5.2" />
+    </>
+  ),
+  lb: <path d="M3 7h12m-3-3 3 3-3 3M17 13H5m3-3-3 3 3 3" />,
+  server: (
+    <>
+      <rect x="3" y="3" width="14" height="5.5" rx="1.2" />
+      <rect x="3" y="11.5" width="14" height="5.5" rx="1.2" />
+      <path d="M6 5.8h.01M6 14.3h.01" />
+    </>
+  ),
+  service: <path d="M10 2.5 16.5 6.2v7.6L10 17.5 3.5 13.8V6.2Z M10 10l6.5-3.8M10 10v7.5M10 10 3.5 6.2" />,
+  db: (
+    <>
+      <ellipse cx="10" cy="5" rx="6.5" ry="2.5" />
+      <path d="M3.5 5v10c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5V5M3.5 10c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5" />
+    </>
+  ),
+  cache: <path d="M11.5 2 4.5 11h5l-1 7 7-9h-5Z" />,
+  cdn: (
+    <>
+      <circle cx="10" cy="10" r="7.2" />
+      <path d="M2.8 10h14.4M10 2.8c2 2 3 4.4 3 7.2s-1 5.2-3 7.2c-2-2-3-4.4-3-7.2s1-5.2 3-7.2Z" />
+    </>
+  ),
+  queue: (
+    <>
+      <rect x="2.5" y="5" width="15" height="10" rx="1.5" />
+      <path d="M6.5 5v10M10 5v10M13.5 5v10" />
+    </>
+  ),
+  storage: (
+    <>
+      <path d="M3 6.5 10 3l7 3.5v7L10 17l-7-3.5Z" />
+      <path d="M3 6.5 10 10l7-3.5M10 10v7" />
+    </>
+  ),
+  worker: (
+    <>
+      <circle cx="10" cy="10" r="2.6" />
+      <path d="M10 2.5v2.3M10 15.2v2.3M2.5 10h2.3M15.2 10h2.3M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M4.7 15.3l1.6-1.6M13.7 6.3l1.6-1.6" />
+    </>
+  ),
+  dns: (
+    <>
+      <path d="M10 2.5v15M4 5h10l2 2.2-2 2.3H4ZM16 11H6l-2 2.2L6 15.5h10Z" />
+    </>
+  ),
+  external: <path d="M6 15.5h8.5a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.6 1.3A2.9 2.9 0 0 0 6 15.5Z" />,
+  monitor: <path d="M2.5 10.5h3.2l2-5 3.3 9 2-4h4.5" />,
+  lock: (
+    <>
+      <rect x="4" y="9" width="12" height="8.5" rx="1.5" />
+      <path d="M6.8 9V6.5a3.2 3.2 0 0 1 6.4 0V9" />
+    </>
+  ),
+  file: (
+    <>
+      <path d="M5 2.5h6.5L15 6v11.5H5Z" />
+      <path d="M11.5 2.5V6H15M7.5 10h5M7.5 13h5" />
+    </>
+  ),
+  bell: <path d="M5 13.5V9a5 5 0 0 1 10 0v4.5l1.5 1.8h-13ZM8.2 17.3a2 2 0 0 0 3.6 0" />,
+  search: (
+    <>
+      <circle cx="8.5" cy="8.5" r="5" />
+      <path d="m12.3 12.3 4.7 4.7" />
+    </>
+  ),
+  video: (
+    <>
+      <rect x="2.5" y="4.5" width="15" height="11" rx="2" />
+      <path d="m8.5 7.5 4 2.5-4 2.5Z" />
+    </>
+  ),
+};
+
+export default function NodeIcon({ kind, ...props }) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" {...props}>
+      {paths[kind] ?? paths.service}
+    </svg>
+  );
+}
+
+// Accent colour family per node kind, mapped to CSS variables in learn.css.
+export const kindTone = {
+  client: "blue",
+  mobile: "blue",
+  user: "blue",
+  lb: "violet",
+  dns: "violet",
+  server: "ink",
+  service: "ink",
+  worker: "ink",
+  db: "green",
+  storage: "green",
+  file: "green",
+  cache: "amber",
+  cdn: "amber",
+  queue: "rose",
+  external: "violet",
+  monitor: "rose",
+  lock: "rose",
+  bell: "amber",
+  search: "blue",
+  video: "rose",
+};

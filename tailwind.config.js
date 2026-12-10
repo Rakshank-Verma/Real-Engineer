@@ -12,8 +12,9 @@ export default {
         grid: "#d5dedc",
       },
       fontFamily: {
-        display: ['"Bricolage Grotesque"', '"Segoe UI"', "system-ui", "sans-serif"],
-        body: ['"Instrument Sans"', '"Segoe UI"', "system-ui", "sans-serif"],
+        display: ['"Lexend"', '"Inter"', "system-ui", "sans-serif"],
+        body: ['"Inter"', '"Segoe UI"', "system-ui", "sans-serif"],
+        mono: ['"JetBrains Mono"', "ui-monospace", "monospace"],
       },
       keyframes: {
         pulse: {

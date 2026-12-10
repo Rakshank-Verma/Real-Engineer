@@ -2,3 +2,6 @@ node_modules
 dist
 .DS_Store
 *.local
+
+# Source book: reference only, never commit or deploy it
+*.pdf
