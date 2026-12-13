@@ -180,9 +180,8 @@ export default function Landing() {
               <h2>From first principles<br /><span>to full systems.</span></h2>
             </div>
             <p>
-              {chapters.length} animated chapters following Alex Xu&apos;s{" "}
-              <em>System Design Interview</em> (Vol. 1), each with a walkthrough,
-              simulations and a quick check.
+              {chapters.length} animated chapters in {modules.length} modules, each
+              with a walkthrough, simulations and a quick check.
             </p>
           </div>
           <div className="curriculum-grid">
@@ -193,7 +192,7 @@ export default function Landing() {
                 initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.42, delay: index * 0.07 }}
+                transition={{ duration: 0.42, delay: (index % 3) * 0.07 }}
               >
                 <div className="curriculum-card-top">
                   <span className="module-number">{module.number}</span>

@@ -15,12 +15,26 @@ import videoPlatform from "./chapters/14-video-platform.js";
 import cloudStorage from "./chapters/15-cloud-storage.js";
 import learningContinues from "./chapters/16-learning-continues.js";
 
-// The curriculum follows the chapter order of System Design Interview (Vol. 1),
-// grouped into four modules. Lesson text is original.
-export const modules = [
+import proximityService from "./chapters/v2/01-proximity-service.js";
+import nearbyFriends from "./chapters/v2/02-nearby-friends.js";
+import mapsService from "./chapters/v2/03-maps-service.js";
+import messageQueue from "./chapters/v2/04-message-queue.js";
+import metricsMonitoring from "./chapters/v2/05-metrics-monitoring.js";
+import adClickAggregation from "./chapters/v2/06-ad-click-aggregation.js";
+import hotelReservation from "./chapters/v2/07-hotel-reservation.js";
+import emailService from "./chapters/v2/08-email-service.js";
+import objectStorage from "./chapters/v2/09-object-storage.js";
+import leaderboard from "./chapters/v2/10-leaderboard.js";
+import paymentSystem from "./chapters/v2/11-payment-system.js";
+import digitalWallet from "./chapters/v2/12-digital-wallet.js";
+import stockExchange from "./chapters/v2/13-stock-exchange.js";
+
+// One continuous course: the chapter order of System Design Interview, volumes 1 and 2,
+// grouped into modules and numbered 1…N. "The learning continues" closes the course.
+// Lesson text is original.
+const outline = [
   {
     id: "foundations",
-    number: "01",
     category: "Foundations",
     title: "Think at scale",
     description: "Grow an architecture step by step, estimate like an engineer, and use a framework for any design problem.",
@@ -29,7 +43,6 @@ export const modules = [
   },
   {
     id: "building-blocks",
-    number: "02",
     category: "Building blocks",
     title: "Core distributed components",
     description: "The components every large system relies on: limits, partitioning, storage and identity.",
@@ -38,7 +51,6 @@ export const modules = [
   },
   {
     id: "web-scale",
-    number: "03",
     category: "Web-scale services",
     title: "Design internet products",
     description: "Apply the building blocks to familiar services: links, crawling, notifications and feeds.",
@@ -47,27 +59,78 @@ export const modules = [
   },
   {
     id: "real-time-media",
-    number: "04",
     category: "Real-time & media",
     title: "Build rich experiences",
     description: "Real-time messaging, instant search, video at scale, and file sync across devices.",
     tone: "amber",
-    chapters: [chatSystem, autocomplete, videoPlatform, cloudStorage, learningContinues],
+    chapters: [chatSystem, autocomplete, videoPlatform, cloudStorage],
+  },
+  {
+    id: "location",
+    category: "Location services",
+    title: "Map the physical world",
+    description: "Index places on a sphere, stream friends' locations in real time, and route across a planet-sized road graph.",
+    tone: "rose",
+    chapters: [proximityService, nearbyFriends, mapsService],
+  },
+  {
+    id: "data-pipelines",
+    category: "Data pipelines",
+    title: "Move and measure data",
+    description: "Build a durable log, collect and alert on billions of metrics, and aggregate click streams exactly once.",
+    tone: "blue",
+    chapters: [messageQueue, metricsMonitoring, adClickAggregation],
+  },
+  {
+    id: "storage-products",
+    category: "Storage & products",
+    title: "Build dependable products",
+    description: "Reservations that never double-book, mail at internet scale, an object store, and real-time rankings.",
+    tone: "violet",
+    chapters: [hotelReservation, emailService, objectStorage, leaderboard],
+  },
+  {
+    id: "money-markets",
+    category: "Money & markets",
+    title: "Move money correctly",
+    description: "Payments, wallets and an exchange: idempotency, reconciliation, event sourcing and microsecond matching.",
+    tone: "green",
+    chapters: [paymentSystem, digitalWallet, stockExchange],
+  },
+  {
+    id: "next-steps",
+    category: "Next steps",
+    title: "Keep learning",
+    description: "Connect the patterns from every chapter, find real-world case studies, and practise new problems.",
+    tone: "amber",
+    chapters: [learningContinues],
   },
 ];
 
-export const chapters = modules.flatMap((module) =>
-  module.chapters.map((chapter) => ({ ...chapter, moduleId: module.id, tone: module.tone })),
-);
+// Modules and chapters are numbered by their position in the outline.
+let chapterNumber = 0;
+export const modules = outline.map((module, index) => ({
+  ...module,
+  number: String(index + 1).padStart(2, "0"),
+  chapters: module.chapters.map((chapter) => ({
+    ...chapter,
+    number: ++chapterNumber,
+    moduleId: module.id,
+    tone: module.tone,
+  })),
+}));
+
+export const chapters = modules.flatMap((module) => module.chapters);
 
 export const totalMinutes = chapters.reduce((sum, c) => sum + c.minutes, 0);
 
 export function getChapter(id) {
   const index = chapters.findIndex((c) => c.id === id);
   if (index === -1) return null;
+  const chapter = chapters[index];
   return {
-    chapter: chapters[index],
-    module: modules.find((m) => m.id === chapters[index].moduleId),
+    chapter,
+    module: modules.find((m) => m.id === chapter.moduleId),
     prev: chapters[index - 1] ?? null,
     next: chapters[index + 1] ?? null,
     index,

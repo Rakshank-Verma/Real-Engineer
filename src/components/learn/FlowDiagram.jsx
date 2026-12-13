@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import NodeIcon, { kindTone } from "./NodeIcon.jsx";
+import Rich from "./Rich.jsx";
 import usePrefersReducedMotion from "../../hooks/usePrefersReducedMotion.js";
 
 const NODE_W = 150;
@@ -285,7 +286,7 @@ export default function FlowDiagram({ diagram, title = "Interactive walkthrough"
             className="flow-canvas"
             viewBox={`0 0 ${width} ${height}`}
             role="group"
-            aria-label={`${current.title}. ${current.text}`}
+            aria-label={`${current.title}. ${current.text.replace(/[`*]/g, "")}`}
           >
             <defs>
               <pattern id="flow-grid" width="20" height="20" patternUnits="userSpaceOnUse">
@@ -454,7 +455,7 @@ export default function FlowDiagram({ diagram, title = "Interactive walkthrough"
             transition={{ duration: 0.22 }}
           >
             <strong>{current.title}</strong>
-            <p>{current.text}</p>
+            <p><Rich text={current.text} /></p>
           </motion.div>
         </AnimatePresence>
       </figcaption>

@@ -84,6 +84,38 @@ const paths = {
       <path d="m12.3 12.3 4.7 4.7" />
     </>
   ),
+  pin: (
+    <>
+      <path d="M10 17.5s5.5-5.2 5.5-9.3a5.5 5.5 0 0 0-11 0c0 4.1 5.5 9.3 5.5 9.3Z" />
+      <circle cx="10" cy="8.2" r="2" />
+    </>
+  ),
+  chart: <path d="M3 16.5h14M5.5 13.5V10M9 13.5V6M12.5 13.5V8.5M16 13.5V4" />,
+  mail: (
+    <>
+      <rect x="2.5" y="4.5" width="15" height="11" rx="1.5" />
+      <path d="m3 5.5 7 5.5 7-5.5" />
+    </>
+  ),
+  wallet: (
+    <>
+      <path d="M3 6.5h12.5a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 15V5.5A1.5 1.5 0 0 1 4.5 4H14v2.5" />
+      <path d="M13 11.5h1.5" />
+    </>
+  ),
+  trophy: (
+    <>
+      <path d="M6.5 3.5h7v4a3.5 3.5 0 0 1-7 0Z" />
+      <path d="M6.5 5H4a2.5 2.5 0 0 0 2.6 3M13.5 5H16a2.5 2.5 0 0 1-2.6 3M10 11v3M7 17h6M8 14h4v3H8Z" />
+    </>
+  ),
+  bank: <path d="M3 8 10 3.5 17 8ZM4.5 8v6.5M8 8v6.5M12 8v6.5M15.5 8v6.5M3 17h14M3 14.5h14" />,
+  ledger: (
+    <>
+      <rect x="4" y="2.5" width="12" height="15" rx="1.5" />
+      <path d="M7 6.5h6M7 9.5h6M7 12.5h3.5" />
+    </>
+  ),
   video: (
     <>
       <rect x="2.5" y="4.5" width="15" height="11" rx="2" />
@@ -122,4 +154,11 @@ export const kindTone = {
   bell: "amber",
   search: "blue",
   video: "rose",
+  pin: "rose",
+  chart: "violet",
+  mail: "blue",
+  wallet: "green",
+  trophy: "amber",
+  bank: "green",
+  ledger: "green",
 };

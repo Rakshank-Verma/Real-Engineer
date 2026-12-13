@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { progressActions } from "../../hooks/useProgress.js";
 import Rich from "./Rich.jsx";
 
 // Stable per-question shuffle (seeded by the question text) so the correct answer
@@ -17,7 +16,7 @@ export function shuffleQuestion(question) {
   return { ...question, options: order.map((i) => question.options[i]), answer: order.indexOf(question.answer) };
 }
 
-export default function Quiz({ chapterId, questions: source, best, onPassed }) {
+export default function Quiz({ questions: source }) {
   const questions = useMemo(() => source.map(shuffleQuestion), [source]);
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState(null);
@@ -40,10 +39,7 @@ export default function Quiz({ chapterId, questions: source, best, onPassed }) {
       setPicked(null);
       return;
     }
-    const final = score;
-    progressActions.recordQuiz(chapterId, final, questions.length);
     setFinished(true);
-    if (final / questions.length >= 0.6) onPassed?.();
   }
 
   function restart() {
@@ -64,8 +60,8 @@ export default function Quiz({ chapterId, questions: source, best, onPassed }) {
           <h3>{ratio === 1 ? "Perfect score." : ratio >= 0.6 ? "Nicely done." : "Worth another pass."}</h3>
           <p>
             {ratio >= 0.6
-              ? "You've got the core ideas. The chapter is marked complete; you can keep going or retake the check."
-              : "Revisit the sections above, especially the walkthrough, then try again. You need 60% to complete the chapter."}
+              ? "You've got the core ideas. Keep going, or retake the check to lock in the ones you missed."
+              : "Revisit the sections above, especially the walkthrough, then try again."}
           </p>
           <button type="button" className="btn btn-ghost" onClick={restart}>Retake the check</button>
         </div>
@@ -77,7 +73,6 @@ export default function Quiz({ chapterId, questions: source, best, onPassed }) {
     <div className="quiz">
       <div className="quiz-head">
         <span>Question {index + 1} of {questions.length}</span>
-        {best != null && <span>Best: {best}/{questions.length}</span>}
       </div>
       <div className="quiz-bar" aria-hidden="true">
         <span style={{ width: `${((index + (answered ? 1 : 0)) / questions.length) * 100}%` }} />

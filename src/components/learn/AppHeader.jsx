@@ -1,8 +1,6 @@
 import { Link, NavLink } from "react-router-dom";
 import ThemeToggle from "../ThemeToggle.jsx";
 import useTheme from "../../hooks/useTheme.js";
-import useProgress from "../../hooks/useProgress.js";
-import { chapters } from "../../data/course.js";
 
 export function Brand({ to = "/" }) {
   return (
@@ -15,9 +13,6 @@ export function Brand({ to = "/" }) {
 
 export default function AppHeader({ onMenu, menuOpen }) {
   const { isDarkMode, toggleTheme } = useTheme();
-  const progress = useProgress();
-  const done = chapters.filter((c) => progress.completed[c.id]).length;
-  const pct = Math.round((done / chapters.length) * 100);
 
   return (
     <header className="app-header">
@@ -37,10 +32,6 @@ export default function AppHeader({ onMenu, menuOpen }) {
           </nav>
         </div>
         <div className="app-header-right">
-          <Link to="/learn" className="progress-pill" title={`${done} of ${chapters.length} chapters complete`}>
-            <span className="progress-pill-ring" style={{ "--p": done / chapters.length }} aria-hidden="true" />
-            <span>{pct}%<span className="progress-pill-label"> complete</span></span>
-          </Link>
           <ThemeToggle isDarkMode={isDarkMode} onToggle={toggleTheme} />
         </div>
       </div>

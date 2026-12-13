@@ -609,7 +609,7 @@ button {
 
 .curriculum-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
 }
 
@@ -671,6 +671,14 @@ button {
 
 .curriculum-amber .module-marker span {
   background: var(--amber);
+}
+
+.curriculum-rose .module-marker span {
+  background: var(--rose);
+}
+
+.curriculum-blue .module-marker span {
+  background: var(--accent);
 }
 
 .module-category {

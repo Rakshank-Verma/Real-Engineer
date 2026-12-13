@@ -1,14 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
+import { motion, useScroll, useSpring } from "framer-motion";
 import AppHeader from "../components/learn/AppHeader.jsx";
 import CourseSidebar from "../components/learn/CourseSidebar.jsx";
 import FlowDiagram from "../components/learn/FlowDiagram.jsx";
 import ContentBlocks from "../components/learn/ContentBlocks.jsx";
 import Rich from "../components/learn/Rich.jsx";
 import Quiz from "../components/learn/Quiz.jsx";
-import useProgress, { progressActions } from "../hooks/useProgress.js";
-import { getChapter, chapters } from "../data/course.js";
+import { chapters, getChapter } from "../data/course.js";
 import NotFound from "./NotFound.jsx";
 
 function Arrow({ left = false }) {
@@ -28,16 +27,13 @@ function ReadingProgress() {
 export default function Chapter() {
   const { chapterId } = useParams();
   const found = getChapter(chapterId);
-  const progress = useProgress();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [celebrate, setCelebrate] = useState(false);
 
   const chapter = found?.chapter;
 
   useEffect(() => {
     if (!chapter) return undefined;
     window.scrollTo(0, 0);
-    progressActions.visit(chapter.id);
     const previous = document.title;
     document.title = `${chapter.number}. ${chapter.title} · Real Engineer`;
     return () => {
@@ -54,17 +50,7 @@ export default function Chapter() {
 
   if (!found) return <NotFound />;
 
-  const { module, prev, next, index } = found;
-  const isComplete = Boolean(progress.completed[chapter.id]);
-  const quiz = progress.quiz[chapter.id];
-
-  function complete(done = true) {
-    progressActions.setComplete(chapter.id, done);
-    if (done) {
-      setCelebrate(true);
-      setTimeout(() => setCelebrate(false), 2600);
-    }
-  }
+  const { module, prev, next } = found;
 
   return (
     <div className={`app-shell tone-${chapter.tone}`}>
@@ -95,7 +81,6 @@ export default function Chapter() {
               <span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 5h12M4 10h12M4 15h8" /></svg>{chapter.sections.length} sections</span>
               <span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6.5 4.2v11.6L16 10Z" /></svg>{chapter.walkthrough.diagram.steps.length}-step animation</span>
               <span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7.5 7.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.4M10 14.5h.01" /><circle cx="10" cy="10" r="7.5" /></svg>{chapter.quiz.length}-question check</span>
-              {isComplete && <span className="meta-done">✓ Completed</span>}
             </div>
             <div className="objectives">
               <span className="objectives-title">What you&apos;ll learn</span>
@@ -140,19 +125,9 @@ export default function Chapter() {
           <section id="check" className="chapter-section">
             <span className="section-kicker-sm">Quick check</span>
             <h2>Check your understanding</h2>
-            <p className="prose-p">Score 60% or more to complete the chapter automatically. Your best score is saved.</p>
-            <Quiz chapterId={chapter.id} questions={chapter.quiz} best={quiz?.best ?? quiz?.score} onPassed={() => !isComplete && complete(true)} />
+            <p className="prose-p">{chapter.quiz.length} questions. Each answer comes with an explanation, and you can retake the check as often as you like.</p>
+            <Quiz key={chapter.id} questions={chapter.quiz} />
           </section>
-
-          <div className={`complete-bar${isComplete ? " is-done" : ""}`}>
-            <div>
-              <strong>{isComplete ? "Chapter complete" : "Finished reading?"}</strong>
-              <span>{isComplete ? "Nice work. It's ticked off in your course progress." : "Mark the chapter complete to track your progress."}</span>
-            </div>
-            <button type="button" className={`btn ${isComplete ? "btn-ghost" : "btn-primary"}`} onClick={() => complete(!isComplete)}>
-              {isComplete ? "Mark as not complete" : "Mark as complete"}
-            </button>
-          </div>
 
           <nav className="pager" aria-label="Chapter navigation">
             {prev ? (
@@ -175,25 +150,11 @@ export default function Chapter() {
           </nav>
 
           <p className="disclaimer">
-            Original lessons following the chapter structure of <em>System Design Interview: An Insider&apos;s Guide</em> (Alex Xu).
-            Real Engineer isn&apos;t affiliated with the book or its author. Chapter {index + 1} of {chapters.length}.
+            Original lessons following the chapter order of <em>System Design Interview: An Insider&apos;s Guide</em>, volumes 1 and 2
+            (Alex Xu; volume 2 with Sahn Lam). Real Engineer isn&apos;t affiliated with the books or their authors.
           </p>
         </main>
       </div>
-
-      <AnimatePresence>
-        {celebrate && (
-          <motion.div className="toast" role="status" initial={{ opacity: 0, y: 24, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 16 }}>
-            <motion.span className="toast-check" initial={{ scale: 0 }} animate={{ scale: [0, 1.2, 1] }} transition={{ duration: 0.45 }}>
-              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4.5 8.3 2.3 2.2 4.7-5" /></svg>
-            </motion.span>
-            <span>
-              <strong>Chapter {chapter.number} complete</strong>
-              {next ? `Up next: ${next.short}` : "You've reached the end of the course."}
-            </span>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }

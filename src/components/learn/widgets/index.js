@@ -12,6 +12,20 @@ import ConnectionCompare from "./ConnectionCompare.jsx";
 import TrieAutocomplete from "./TrieAutocomplete.jsx";
 import BlockSync from "./BlockSync.jsx";
 import CourseRecap from "./CourseRecap.jsx";
+// Chapters 16–28
+import GeohashSim from "./GeohashSim.jsx";
+import NearbyFriendsSim from "./NearbyFriendsSim.jsx";
+import MapTileSim from "./MapTileSim.jsx";
+import PartitionSim from "./PartitionSim.jsx";
+import MetricsAlertSim from "./MetricsAlertSim.jsx";
+import ClickWindowSim from "./ClickWindowSim.jsx";
+import BookingRaceSim from "./BookingRaceSim.jsx";
+import InvertedIndexSim from "./InvertedIndexSim.jsx";
+import ErasureCodingSim from "./ErasureCodingSim.jsx";
+import LeaderboardSim from "./LeaderboardSim.jsx";
+import IdempotencySim from "./IdempotencySim.jsx";
+import EventSourcingSim from "./EventSourcingSim.jsx";
+import OrderBookSim from "./OrderBookSim.jsx";
 
 // Lesson content refers to widgets by these names: { type: "widget", name: "HashRingSim" }.
 export const widgets = {
@@ -29,4 +43,17 @@ export const widgets = {
   TrieAutocomplete,
   BlockSync,
   CourseRecap,
+  GeohashSim,
+  NearbyFriendsSim,
+  MapTileSim,
+  PartitionSim,
+  MetricsAlertSim,
+  ClickWindowSim,
+  BookingRaceSim,
+  InvertedIndexSim,
+  ErasureCodingSim,
+  LeaderboardSim,
+  IdempotencySim,
+  EventSourcingSim,
+  OrderBookSim,
 };
