@@ -211,7 +211,6 @@ button {
 
 .eyebrow,
 .section-kicker,
-.module-category,
 .architecture-status,
 .closing-kicker {
   font-size: 11px;
@@ -485,59 +484,59 @@ button {
   transform: translateY(-50%);
 }
 
-.glyph-client {
+.glyph-blue {
   background: var(--accent-soft);
   color: var(--accent);
 }
 
-.glyph-router {
+.glyph-teal {
   background: color-mix(in srgb, #2b8bb0 14%, transparent);
   color: color-mix(in srgb, #2b8bb0 70%, var(--ink));
 }
 
-.glyph-services {
+.glyph-violet {
   background: var(--violet-soft);
   color: var(--violet);
 }
 
-.glyph-cache {
+.glyph-amber {
   background: var(--amber-soft);
   color: var(--amber);
 }
 
-.glyph-database {
+.glyph-green {
   background: var(--green-soft);
   color: var(--green);
 }
 
-.node-client {
+.slot-a {
   top: 50%;
   left: 0;
   transform: translateY(-50%);
 }
 
-.node-load-balancer {
+.slot-b {
   top: 50%;
   left: 29%;
   transform: translateY(-50%);
 }
 
-.node-services {
+.slot-c {
   top: 50%;
   left: 56%;
   transform: translateY(-50%);
 }
 
-.node-cache,
-.node-database {
+.slot-d,
+.slot-e {
   right: 0;
 }
 
-.node-cache {
+.slot-d {
   top: 13%;
 }
 
-.node-database {
+.slot-e {
   top: 65%;
 }
 
@@ -565,11 +564,44 @@ button {
   background: var(--accent);
 }
 
-.architecture-caption > span:last-child {
+.architecture-card {
+  margin: 0;
+}
+
+.sketch-tabs {
+  display: inline-flex;
+  gap: 2px;
+  border-radius: 7px;
+  padding: 2px;
+  background: var(--bg-sunken);
+}
+
+.sketch-tabs button {
+  border: 0;
+  border-radius: 5px;
+  padding: 4px 9px;
+  background: transparent;
   color: var(--muted);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 1px;
+  font: 700 10px var(--font-body);
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.sketch-tabs button:hover {
+  color: var(--ink);
+}
+
+.sketch-tabs button.is-active {
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--accent);
+}
+
+.sketch-tabs button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
 .curriculum-section {
@@ -605,122 +637,6 @@ button {
   color: var(--muted);
   font-size: 18px;
   line-height: 1.75;
-}
-
-.curriculum-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-}
-
-.curriculum-card {
-  display: flex;
-  min-height: 305px;
-  flex-direction: column;
-  border: 1px solid var(--accent-soft);
-  border-radius: 6px;
-  padding: 22px 22px 24px;
-  background: var(--surface);
-  transition: border-color 170ms ease, box-shadow 170ms ease, transform 170ms ease;
-}
-
-.curriculum-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--violet-soft);
-  box-shadow: 0 10px 24px color-mix(in srgb, var(--ink) 7%, transparent);
-}
-
-.curriculum-card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 28px;
-}
-
-.module-number {
-  color: var(--muted);
-  font-family: var(--font-display);
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.module-marker {
-  display: grid;
-  width: 30px;
-  height: 30px;
-  place-items: center;
-  border: 1px solid var(--accent-soft);
-  border-radius: 50%;
-}
-
-.module-marker span {
-  width: 7px;
-  height: 7px;
-  border-radius: 2px;
-  background: var(--violet);
-  transform: rotate(45deg);
-}
-
-.curriculum-violet .module-marker span {
-  background: var(--violet);
-}
-
-.curriculum-green .module-marker span {
-  background: var(--green);
-}
-
-.curriculum-amber .module-marker span {
-  background: var(--amber);
-}
-
-.curriculum-rose .module-marker span {
-  background: var(--rose);
-}
-
-.curriculum-blue .module-marker span {
-  background: var(--accent);
-}
-
-.module-category {
-  color: var(--muted);
-  font-size: 11px;
-  letter-spacing: 1px;
-}
-
-.curriculum-card h3 {
-  min-height: 58px;
-  margin: 10px 0 9px;
-  font-family: var(--font-display);
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -0.45px;
-  line-height: 1.35;
-}
-
-.curriculum-card > p {
-  min-height: 82px;
-  margin: 0;
-  color: var(--muted);
-  font-size: 17px;
-  line-height: 1.65;
-}
-
-.curriculum-card ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin: 18px 0 20px;
-  padding: 0;
-  list-style: none;
-}
-
-.curriculum-card li {
-  border: 1px solid var(--accent-soft);
-  border-radius: 3px;
-  padding: 7px 8px;
-  color: var(--ink-2);
-  font-size: 12px;
-  line-height: 1;
 }
 
 .approach-section {
@@ -895,41 +811,6 @@ button {
   font-size: 13px;
 }
 
-.module-start {
-  display: inline-flex;
-  min-height: 38px;
-  align-items: center;
-  align-self: flex-start;
-  gap: 10px;
-  margin-top: auto;
-  border: 1px solid var(--violet-soft);
-  border-radius: 4px;
-  padding: 0 11px;
-  color: var(--accent);
-  font-size: 13px;
-  font-weight: 600;
-  transition: background 160ms ease, border-color 160ms ease;
-}
-
-.module-start:hover {
-  border-color: var(--violet-soft);
-  background: var(--accent-soft);
-}
-
-.module-start svg {
-  width: 17px;
-  height: 17px;
-  flex: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.7;
-}
-
-.curriculum-card:has(.module-start) {
-  min-height: 350px;
-}
-
 @keyframes signal {
   0%,
   100% {
@@ -983,17 +864,6 @@ button {
     padding-left: 33px;
   }
 
-  .curriculum-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .curriculum-card {
-    min-height: 285px;
-  }
-
-  .curriculum-card:has(.module-start) {
-    min-height: 350px;
-  }
 }
 
 @media (max-width: 900px) {
@@ -1188,15 +1058,15 @@ button {
     font-size: 8px;
   }
 
-  .node-services {
+  .slot-c {
     left: 54%;
   }
 
-  .node-cache {
+  .slot-d {
     top: 12%;
   }
 
-  .node-database {
+  .slot-e {
     top: 66%;
   }
 
@@ -1204,35 +1074,14 @@ button {
     font-size: 8px;
   }
 
-  .architecture-caption > span:last-child {
-    font-size: 7px;
+  .architecture-caption {
+    align-items: center;
+    gap: 8px;
   }
 
-  .curriculum-grid {
-    grid-template-columns: 1fr;
-    gap: 9px;
-  }
-
-  .curriculum-card {
-    min-height: 0;
-    padding: 19px;
-  }
-
-  .curriculum-card:has(.module-start) {
-    min-height: 0;
-  }
-
-  .curriculum-card-top {
-    margin-bottom: 20px;
-  }
-
-  .curriculum-card h3,
-  .curriculum-card > p {
-    min-height: 0;
-  }
-
-  .curriculum-card > p {
-    max-width: 340px;
+  .sketch-tabs button {
+    padding: 4px 7px;
+    font-size: 8.5px;
   }
 
   .closing-section {
@@ -1257,5 +1106,205 @@ button {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- Two tracks on the home page ---------- */
+.button-secondary {
+  display: inline-flex;
+  min-height: 56px;
+  align-items: center;
+  justify-content: center;
+  gap: 19px;
+  border: 1px solid var(--accent);
+  border-radius: 5px;
+  padding: 0 20px;
+  background: transparent;
+  color: var(--accent);
+  font-size: 16px;
+  font-weight: 600;
+  transition: transform 160ms ease, background 160ms ease;
+}
+
+.button-secondary:hover {
+  transform: translateY(-2px);
+  background: var(--accent-soft);
+}
+
+.track-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.track-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.closing-actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+
+@media (max-width: 760px) {
+  .hero-actions .button-primary,
+  .hero-actions .button-secondary {
+    flex: 1 1 140px;
+    gap: 10px;
+    padding: 0 14px;
+    white-space: nowrap;
+  }
+
+  .header-cta {
+    white-space: nowrap;
+  }
+}
+
+/* ---------- Curriculum: one card per topic ---------- */
+.topic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 18px;
+}
+
+.topic-grid > div {
+  display: flex;
+}
+
+.topic-card {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  scroll-margin-top: 24px;
+  border: 1px solid var(--accent-soft);
+  border-radius: 10px;
+  padding: 26px 28px 28px;
+  background: var(--surface);
+  color: var(--ink);
+  transition: border-color 170ms ease, box-shadow 170ms ease, transform 170ms ease;
+}
+
+.topic-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.topic-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.topic-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.topic-card-num {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.topic-card-meta {
+  color: var(--muted);
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.topic-card h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  line-height: 1.2;
+}
+
+.topic-card-tagline {
+  margin: 6px 0 14px;
+  color: var(--ink-2);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.topic-card-tagline span {
+  color: var(--accent);
+}
+
+.topic-card > p:not(.topic-card-tagline) {
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.topic-card-modules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 20px 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.topic-card-modules li {
+  border: 1px solid var(--accent-soft);
+  border-radius: 4px;
+  padding: 6px 9px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.2;
+}
+
+.topic-card-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.topic-card:hover .topic-card-cta {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 760px) {
+  .topic-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .topic-card {
+    padding: 20px;
+  }
+
+  .topic-card h3 {
+    font-size: 24px;
+  }
+
+  .topic-card-top {
+    margin-bottom: 16px;
   }
 }

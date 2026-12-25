@@ -1,0 +1,208 @@
+export default {
+  id: "load-balancing",
+  number: 9,
+  title: "Load balancing in depth",
+  short: "Load balancing",
+  summary:
+    "Every scalable system has load balancers, and senior interviews dig into how they work. Compare L4 and L7 balancing and the algorithms behind them, keep traffic away from sick servers with health checks and draining, and build the multi-tier global stack that big sites run.",
+  minutes: 17,
+  objectives: [
+    "Explain what L4 and L7 load balancers can see and do, and what each costs",
+    "Compare round robin, weighted, least connections, hashing and power-of-two-choices",
+    "Design health checks, outlier ejection, connection draining and slow start",
+    "Build a global load-balancing stack (DNS/anycast → L4 → L7) and make the balancer itself highly available",
+  ],
+  walkthrough: {
+    title: "The layers of a global load-balancing stack",
+    diagram: {
+      width: 940,
+      height: 420,
+      nodes: [
+        { id: "user", label: "User", sub: "Frankfurt", kind: "user", x: 70, y: 210,
+          info: "A user anywhere in the world resolves the service name and connects to the nearest healthy entry point." },
+        { id: "gslb", label: "Global routing", sub: "GeoDNS / anycast", kind: "dns", x: 240, y: 210, w: 160,
+          info: "Chooses a region: latency-based DNS, or one anycast IP announced from every region so BGP picks the nearest." },
+        { id: "l4", label: "L4 balancers", sub: "ECMP · consistent hashing", kind: "lb", x: 450, y: 110, w: 170,
+          info: "Fast packet-level balancers. Routers spread flows across them with ECMP; they use consistent hashing so any one of them sends a given connection to the same backend." },
+        { id: "l7", label: "L7 proxies", sub: "TLS · routing · retries", kind: "lb", x: 450, y: 310, w: 170,
+          info: "Terminate TLS, parse HTTP, route by host and path, retry, rate limit and observe each request." },
+        { id: "svcA", label: "Checkout pool", sub: "least-request", kind: "server", x: 730, y: 110, w: 160,
+          info: "Pools of backends per service; the L7 proxy balances individual requests among healthy members." },
+        { id: "svcB", label: "Search pool", sub: "weighted", kind: "server", x: 730, y: 230, w: 160,
+          info: "Mixed instance sizes get traffic in proportion to capacity via weights." },
+        { id: "health", label: "Health checks", sub: "active + passive", kind: "monitor", x: 730, y: 350, w: 160,
+          info: "Probes /healthz and watches real errors and latency; unhealthy backends are ejected until they recover." },
+      ],
+      edges: [
+        ["user", "gslb"],
+        ["gslb", "l4"],
+        ["l4", "l7"],
+        ["l7", "svcA"],
+        ["l7", "svcB"],
+        ["health", "svcB", { dashed: true }],
+        ["health", "l7", { dashed: true }],
+      ],
+      steps: [
+        { title: "Pick a region", text: "DNS or anycast steers the user to the nearest healthy region, here Frankfurt rather than Virginia.", add: ["user", "gslb"], focus: ["gslb"], flows: ["user>gslb"] },
+        { title: "Spread packets: L4", text: "Inside the region, routers use ECMP to spread connections across a fleet of L4 balancers, which forward packets without parsing HTTP.", add: ["l4"], focus: ["l4"], flows: ["gslb>l4"] },
+        { title: "Understand requests: L7", text: "L7 proxies terminate TLS and read each HTTP request: /checkout goes to one pool and /search to another.", add: ["l7", "svcA", "svcB"], focus: ["l7"], flows: [["l4>l7"], ["l7>svcA", "l7>svcB"]] },
+        { title: "Health checks steer around failures", text: "A search backend starts failing its checks and returning errors. It's ejected, and traffic flows to the remaining members.", add: ["health"], focus: ["health", "svcB"], flows: ["health>l7"] },
+        { title: "Responses return", text: "With direct server return, responses could even bypass the L4 tier; here they flow back through the L7 proxy, which records latency and status for every request.", focus: ["svcA", "l7", "user"], flows: [["svcA>l7"], ["l7>l4"], ["l4>gslb"], ["gslb>user"]] },
+      ],
+    },
+  },
+  sections: [
+    {
+      id: "why",
+      title: "What a load balancer does",
+      kicker: "More than spreading traffic",
+      blocks: [
+        { type: "list", items: [
+          "**Distribution:** spread requests so no backend is overloaded and capacity scales horizontally.",
+          "**Availability:** detect unhealthy backends and stop sending them traffic.",
+          "**Abstraction:** clients see one stable address while backends come and go (autoscaling, deploys).",
+          "**Offload:** terminate TLS, compress, cache, rate limit, authenticate and add observability in one place.",
+        ] },
+      ],
+    },
+    {
+      id: "l4-l7",
+      title: "Layer 4 vs layer 7",
+      kicker: "What the balancer can see",
+      blocks: [
+        { type: "compare", columns: [
+          { title: "L4 (transport)", tone: "blue", points: ["Sees IPs, ports and protocol only", "Balances **connections** (or flows)", "+ Very fast and cheap: millions of packets/s, little state", "+ Protocol-agnostic: any TCP or UDP traffic", "- Can't route by URL or header, can't retry a failed request", "Examples: AWS NLB, Google Maglev, IPVS"] },
+          { title: "L7 (application)", tone: "violet", points: ["Parses HTTP, gRPC and so on", "Balances **requests**", "+ Routing by host, path, header or cookie; canaries; retries", "+ TLS termination, auth, rate limiting, per-request metrics", "- More CPU and latency; must understand each protocol", "Examples: Envoy, NGINX, HAProxy, AWS ALB"] },
+        ] },
+        { type: "p", text: "An L4 balancer either **NATs** the connection (rewriting the destination to a backend, so responses come back through it) or uses **direct server return (DSR)**, where the backend replies to the client directly. DSR is attractive because responses are usually much bigger than requests. An L7 proxy always terminates the client's connection and opens its own connection to the backend (typically pooled and reused)." },
+        { type: "insight", tone: "warn", text: "Behind an L7 proxy, backends see the **proxy's** IP as the client. The real client IP travels in `X-Forwarded-For` (or the `Forwarded` header), or for L4 in the **PROXY protocol**. Only trust these headers from your own proxies, or clients can spoof their IPs." },
+      ],
+    },
+    {
+      id: "algorithms",
+      title: "Balancing algorithms",
+      kicker: "Choosing a backend",
+      blocks: [
+        { type: "table", head: ["Algorithm", "How it chooses", "Good for", "Weakness"], rows: [
+          ["Round robin", "Next backend in turn", "Identical servers, uniform requests", "Ignores load and request cost"],
+          ["Weighted round robin", "In proportion to weights", "Mixed instance sizes, canaries (5% to v2)", "Weights are static"],
+          ["Least connections / least requests", "Fewest in-flight requests", "Requests with varied durations", "Needs accurate, shared state"],
+          ["Least response time", "Lowest latency × load", "Heterogeneous backends", "Can herd onto a fast server"],
+          ["Power of two choices", "Pick two at random, send to the less loaded", "Large fleets, many balancers", "Slightly less optimal than global least-load, far cheaper"],
+          ["IP / header hash", "hash(client IP or key) mod N", "Simple affinity", "Reshuffles everything when N changes"],
+          ["Consistent hashing / Maglev", "Hash onto a ring or lookup table", "Cache affinity, sticky sharding, L4 fleets", "Can be uneven without virtual nodes or bounded loads"],
+        ] },
+        { type: "widget", name: "LoadBalancerSim" },
+        { type: "insight", tone: "tip", text: "**Power of two choices** is the quiet star. Picking the least-loaded of *two* random backends reduces the worst-case load dramatically compared with pure random, and many independent balancers can use it without coordinating (unlike global least-connections, where every balancer herds onto the same \"least loaded\" server at once)." },
+      ],
+    },
+    {
+      id: "health",
+      title: "Health, draining and slow start",
+      kicker: "Keeping traffic away from trouble",
+      blocks: [
+        { type: "terms", items: [
+          { term: "Active health checks", def: "The balancer probes each backend (TCP connect, or `GET /healthz`) every few seconds; after N failures it's marked down, after M successes it's back." },
+          { term: "Passive checks / outlier detection", def: "Watch real traffic: eject backends whose error rate or latency spikes, even if the health endpoint still says OK." },
+          { term: "Liveness vs readiness", def: "Liveness: \"is the process alive?\" (restart it if not). Readiness: \"can it take traffic right now?\" (warming up, or a dependency down)." },
+          { term: "Connection draining", def: "On scale-in or deploy, stop sending new requests to a backend but let in-flight ones finish (say, 30 s) before removing it, so users don't see errors." },
+          { term: "Slow start", def: "Ramp traffic up gradually to a new backend whose caches and JIT are cold, instead of flooding it the instant it passes a health check." },
+        ] },
+        { type: "insight", tone: "warn", text: "Make health checks **meaningful but shallow**. A check that always returns 200 hides real failures. A check that calls the database means one database blip marks *every* backend unhealthy at once, and the balancer removes the whole fleet. Many balancers \"fail open\" (send to all) when everything looks unhealthy, for exactly this reason." },
+      ],
+    },
+    {
+      id: "sessions",
+      title: "Sticky sessions",
+      kicker: "Affinity and why to avoid it",
+      blocks: [
+        { type: "p", text: "**Session affinity** sends a given user to the same backend every time, via a cookie the balancer sets or a hash of the client IP. It's tempting when servers keep session data in memory." },
+        { type: "compare", columns: [
+          { title: "Sticky sessions", tone: "amber", points: ["+ In-memory sessions just work", "+ Better cache locality", "- Uneven load (some users are heavy)", "- A server failure loses its users' sessions", "- Scaling and deploys are awkward"] },
+          { title: "Stateless servers", tone: "green", points: ["Sessions in a shared store (Redis) or a signed token (JWT)", "+ Any server can handle any request", "+ Free autoscaling and painless deploys", "The default for web tiers"] },
+        ] },
+        { type: "p", text: "Affinity is still legitimate where state is the point: WebSocket connections (for their lifetime), caches sharded by key, or game servers. Use consistent hashing so adding a server moves only a small fraction of users." },
+      ],
+    },
+    {
+      id: "topology",
+      title: "Topologies and high availability",
+      kicker: "Who balances the balancer?",
+      blocks: [
+        { type: "steps", items: [
+          { title: "Global: DNS and anycast", text: "Pick a region by latency, geography or health. Anycast gives every region the same IP and lets BGP choose." },
+          { title: "Regional edge: L4", text: "Routers spread flows over many L4 balancers with **ECMP** (equal-cost multipath). Each L4 node uses consistent hashing so it doesn't matter which node a packet lands on, and connections survive a node failing." },
+          { title: "L7 proxies", text: "TLS termination and HTTP routing to service pools." },
+          { title: "Service-to-service", text: "A service mesh sidecar or client library balances internal calls, avoiding a central bottleneck and an extra hop." },
+        ] },
+        { type: "compare", columns: [
+          { title: "Active-passive pair", tone: "blue", points: ["Two balancers share a **floating virtual IP** (VRRP / keepalived)", "The standby takes over the IP if the active one dies", "+ Simple", "- Half the capacity idle; failover takes seconds"] },
+          { title: "Active-active fleet", tone: "green", points: ["Many balancers behind ECMP or DNS", "+ All capacity used; losing one node loses a fraction of traffic", "+ Scales horizontally", "How large providers run L4"] },
+        ] },
+        { type: "compare", columns: [
+          { title: "Server-side (proxy) balancing", tone: "violet", points: ["Clients call one address; a proxy picks the backend", "+ Clients stay simple, any language", "- An extra network hop and a component to scale"] },
+          { title: "Client-side balancing", tone: "rose", points: ["Clients get the backend list from service discovery and pick themselves", "+ No extra hop; ideal for gRPC", "- Logic in every client library (or a sidecar does it)"] },
+        ] },
+        { type: "insight", tone: "interview", text: "When you draw \"LB\" in an interview, be ready to say which layer it is, which algorithm it uses, how it health-checks, how it's made redundant, and where TLS terminates. That short paragraph turns a box into a design decision." },
+      ],
+    },
+  ],
+  takeaways: [
+    "L4 balances connections using IPs and ports: fast and protocol-agnostic. L7 balances requests with full HTTP awareness: routing, retries, TLS.",
+    "Round robin suits uniform work; least-requests suits varied work; power of two choices scales without coordination; consistent hashing gives affinity.",
+    "Use active and passive health checks, drain connections before removal, and slow-start new backends.",
+    "Keep health checks shallow so one dependency blip doesn't remove the whole fleet.",
+    "Avoid sticky sessions for web tiers: keep servers stateless with shared session stores or tokens.",
+    "Big sites layer DNS/anycast → ECMP + L4 → L7 → mesh, with active-active fleets so no balancer is a single point of failure.",
+  ],
+  quiz: [
+    {
+      q: "You need to send /api/* to one service and /static/* to another. Which load balancer do you need?",
+      options: ["L4", "L7", "DNS round robin", "Any of them"],
+      answer: 1,
+      why: "Only an L7 balancer parses HTTP paths.",
+    },
+    {
+      q: "Requests vary from 5 ms to 5 s in duration. Which algorithm spreads load best?",
+      options: ["Round robin", "Least outstanding requests", "IP hash", "Random"],
+      answer: 1,
+      why: "Least-requests accounts for how much work each server is currently doing; round robin ignores request cost.",
+    },
+    {
+      q: "Why do many distributed balancers use \"power of two choices\" instead of global least-connections?",
+      options: ["It's perfectly optimal", "It needs no shared state and avoids every balancer herding onto the same least-loaded server", "It supports UDP", "It's required by HTTP/2"],
+      answer: 1,
+      why: "Two random samples give most of the benefit of least-load without coordination or herd behaviour.",
+    },
+    {
+      q: "A health check queries the primary database. The database has a 10-second blip. What happens?",
+      options: ["Only the database is affected", "Every backend fails its check at once and may be removed, turning a blip into a full outage", "The balancer switches to round robin", "Nothing; checks ignore databases"],
+      answer: 1,
+      why: "Deep checks couple every server's health to one dependency. Keep checks shallow and rely on passive detection.",
+    },
+    {
+      q: "What does connection draining do?",
+      options: ["Closes all connections immediately", "Stops new requests to a backend while letting in-flight ones finish before it's removed", "Compresses traffic", "Balances by bandwidth"],
+      answer: 1,
+      why: "Draining makes deploys and scale-in invisible to users.",
+    },
+    {
+      q: "Behind an L7 proxy, how does the backend learn the real client IP?",
+      options: ["From the TCP source address", "From the X-Forwarded-For (or Forwarded) header the proxy adds", "From DNS", "It can't"],
+      answer: 1,
+      why: "The TCP connection comes from the proxy; the proxy forwards the original address in a header.",
+    },
+    {
+      q: "What's the main downside of sticky sessions?",
+      options: ["They need TLS", "Uneven load and lost sessions when a server dies, plus harder scaling", "They don't work with HTTP/1.1", "They increase DNS lookups"],
+      answer: 1,
+      why: "Affinity ties users to specific servers; stateless servers with a shared store avoid this.",
+    },
+    {
+      q: "How do large providers avoid the load balancer being a single point of failure?",
+      options: ["One very large balancer", "Active-active fleets of balancers behind ECMP or anycast, with consistent hashing", "Restarting it quickly", "DNS TTL of zero"],
+      answer: 1,
+      why: "Many identical nodes share traffic; losing one only affects a fraction, and consistent hashing keeps flows stable.",
+    },
+  ],
+};

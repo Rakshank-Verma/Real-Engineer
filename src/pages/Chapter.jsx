@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import { motion, useScroll, useSpring } from "framer-motion";
 import AppHeader from "../components/learn/AppHeader.jsx";
 import CourseSidebar from "../components/learn/CourseSidebar.jsx";
@@ -7,7 +7,7 @@ import FlowDiagram from "../components/learn/FlowDiagram.jsx";
 import ContentBlocks from "../components/learn/ContentBlocks.jsx";
 import Rich from "../components/learn/Rich.jsx";
 import Quiz from "../components/learn/Quiz.jsx";
-import { chapters, getChapter } from "../data/course.js";
+import { getChapter } from "../data/course.js";
 import NotFound from "./NotFound.jsx";
 
 function Arrow({ left = false }) {
@@ -24,7 +24,7 @@ function ReadingProgress() {
   return <motion.div className="reading-progress" style={{ scaleX }} aria-hidden="true" />;
 }
 
-export default function Chapter() {
+export default function Chapter({ trackId }) {
   const { chapterId } = useParams();
   const found = getChapter(chapterId);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -35,7 +35,7 @@ export default function Chapter() {
     if (!chapter) return undefined;
     window.scrollTo(0, 0);
     const previous = document.title;
-    document.title = `${chapter.number}. ${chapter.title} · Real Engineer`;
+    document.title = `${chapter.number}. ${chapter.title} · ${found.track.title} · Real Engineer`;
     return () => {
       document.title = previous;
     };
@@ -50,7 +50,9 @@ export default function Chapter() {
 
   if (!found) return <NotFound />;
 
-  const { module, prev, next } = found;
+  const { track, module, prev, next } = found;
+  // A chapter opened under the other track's path (an older link) moves to its own track.
+  if (track.id !== trackId) return <Navigate to={chapter.path} replace />;
 
   return (
     <div className={`app-shell tone-${chapter.tone}`}>
@@ -59,20 +61,20 @@ export default function Chapter() {
       {menuOpen && <button type="button" className="sidebar-scrim" aria-label="Close chapter list" onClick={() => setMenuOpen(false)} />}
 
       <div className="chapter-layout">
-        <CourseSidebar open={menuOpen} onNavigate={() => setMenuOpen(false)} />
+        <CourseSidebar track={track} open={menuOpen} onNavigate={() => setMenuOpen(false)} />
 
         <main className="chapter-main" id="main">
           <nav className="breadcrumb" aria-label="Breadcrumb">
-            <Link to="/learn">Course</Link>
+            <Link to={track.path}>{track.title}</Link>
             <span aria-hidden="true">/</span>
-            <Link to={`/learn#${module.id}`}>{module.category}</Link>
+            <Link to={`${track.path}#${module.id}`}>{module.category}</Link>
             <span aria-hidden="true">/</span>
             <span aria-current="page">Chapter {chapter.number}</span>
           </nav>
 
           <motion.header className="chapter-hero" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
             <span className="chapter-kicker">
-              <span className="kicker-dot" aria-hidden="true" /> Chapter {String(chapter.number).padStart(2, "0")} of {chapters.length} · {module.category}
+              <span className="kicker-dot" aria-hidden="true" /> {track.title} · Chapter {String(chapter.number).padStart(2, "0")} of {track.chapters.length} · {module.category}
             </span>
             <h1>{chapter.title}</h1>
             <p className="chapter-summary">{chapter.summary}</p>
@@ -131,28 +133,30 @@ export default function Chapter() {
 
           <nav className="pager" aria-label="Chapter navigation">
             {prev ? (
-              <Link className="pager-link" to={`/learn/${prev.id}`}>
+              <Link className="pager-link" to={prev.path}>
                 <small><Arrow left /> Previous · Chapter {prev.number}</small>
                 <strong>{prev.title}</strong>
               </Link>
             ) : <span />}
             {next ? (
-              <Link className="pager-link is-next" to={`/learn/${next.id}`}>
+              <Link className="pager-link is-next" to={next.path}>
                 <small>Next · Chapter {next.number} <Arrow /></small>
                 <strong>{next.title}</strong>
               </Link>
             ) : (
-              <Link className="pager-link is-next" to="/learn">
+              <Link className="pager-link is-next" to={track.path}>
                 <small>Finished <Arrow /></small>
-                <strong>Back to the course overview</strong>
+                <strong>Back to the {track.title.toLowerCase()} overview</strong>
               </Link>
             )}
           </nav>
 
-          <p className="disclaimer">
-            Original lessons following the chapter order of <em>System Design Interview: An Insider&apos;s Guide</em>, volumes 1 and 2
-            (Alex Xu; volume 2 with Sahn Lam). Real Engineer isn&apos;t affiliated with the books or their authors.
-          </p>
+          {track.credit && (
+            <p className="disclaimer">
+              Original lessons following the chapter order of <em>{track.credit.book}</em>, {track.credit.detail}.
+              Real Engineer isn&apos;t affiliated with the book or its authors.
+            </p>
+          )}
         </main>
       </div>
     </div>

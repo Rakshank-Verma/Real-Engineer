@@ -1,0 +1,126 @@
+export default {
+  id: "crash-consistency",
+  number: 31,
+  title: "Crash consistency: fsck and journaling",
+  short: "fsck & journaling",
+  summary:
+    "A single file append updates several on-disk structures, and power can fail between any two writes. Learn every crash scenario, why the file system checker (fsck) is too slow for big disks, and how journaling (write-ahead logging) fixes it: data journaling, ordered metadata journaling, checkpoints, recovery and the tricky corners.",
+  minutes: 15,
+  objectives: [
+    "List the crash scenarios when updating a data block, an inode and a bitmap",
+    "Explain what fsck checks and why it doesn't scale",
+    "Walk through data journaling: transactions, commit, checkpoint, free, and recovery",
+    "Explain ordered (metadata) journaling, block reuse, and alternatives like copy-on-write and soft updates",
+  ],
+  walkthrough: {
+    title: "Ordered journaling timeline",
+    diagram: {
+      width: 900,
+      height: 380,
+      nodes: [
+        { id: "data", label: "1. Data write", sub: "to its final location", kind: "disk", x: 130, y: 90,
+          info: "In ordered mode, write the data block to its home first, so committed metadata never points at garbage." },
+        { id: "log", label: "2. Journal metadata", sub: "TxB, inode, bitmap", kind: "ledger", x: 420, y: 90,
+          info: "Write the transaction's begin block and the new metadata blocks into the journal. These can be issued together with step 1." },
+        { id: "commit", label: "3. Commit", sub: "TxE (one 512-byte write)", kind: "lock", x: 720, y: 90,
+          info: "Only after steps 1 and 2 complete, write the transaction-end block. A single sector write is atomic, so the transaction is either committed or not." },
+        { id: "ckpt", label: "4. Checkpoint", sub: "metadata to final locations", kind: "storage", x: 720, y: 290,
+          info: "Write the inode and bitmap to their real homes." },
+        { id: "free", label: "5. Free", sub: "mark transaction done", kind: "kernel", x: 420, y: 290,
+          info: "Update the journal superblock so this transaction's space can be reused. The journal is a circular log." },
+      ],
+      edges: [
+        ["data", "log"],
+        ["log", "commit", { label: "barrier" }],
+        ["commit", "ckpt"],
+        ["ckpt", "free"],
+      ],
+      steps: [
+        { title: "Write the data first", text: "The data block goes to its final location.", add: ["data"], focus: ["data"] },
+        { title: "Log the metadata", text: "TxB plus the new inode and bitmap go into the journal.", add: ["log"], focus: ["log"], flows: ["data>log"] },
+        { title: "Commit", text: "After a write barrier, the TxE block is written. Crash before this point: the transaction is ignored on recovery. After: it will be replayed.", add: ["commit"], focus: ["commit"], flows: ["log>commit"] },
+        { title: "Checkpoint", text: "The metadata is written to its final locations.", add: ["ckpt"], focus: ["ckpt"], flows: ["commit>ckpt"] },
+        { title: "Free the journal space", text: "The journal superblock marks the transaction complete.", add: ["free"], focus: ["free"], flows: ["ckpt>free"] },
+      ],
+    },
+  },
+  sections: [
+    {
+      id: "problem",
+      title: "The crash-consistency problem",
+      kicker: "Three writes, one at a time",
+      blocks: [
+        { type: "p", text: "Appending one block to a file means writing three things: the new **data block (Db)**, the updated **inode (I[v2])** (new pointer and size), and the updated **data bitmap (B[v2])**. The disk commits one write at a time, so a crash (power loss or kernel panic) can happen after any subset." },
+        { type: "table", head: ["What reached disk", "Result"], rows: [
+          ["Only Db", "Data is there but nothing points to it: as if the write never happened. Consistent, but the update is lost."],
+          ["Only the inode", "Inode points to a block containing garbage, and the bitmap disagrees: inconsistent."],
+          ["Only the bitmap", "A block is marked used but nothing uses it: a space leak. Inconsistent."],
+          ["Inode and bitmap", "Metadata is consistent, but the block contains garbage."],
+          ["Inode and Db", "The bitmap says the block is free: it could be given to another file. Inconsistent."],
+          ["Bitmap and Db", "Inode doesn't point to the data: which file owns it? Inconsistent."],
+        ] },
+        { type: "p", text: "We'd like the file system to move from one consistent state to another **atomically**. The disk can't do that for multiple writes, so the file system needs a strategy." },
+      ],
+    },
+    {
+      id: "fsck",
+      title: "Solution 1: the file system checker",
+      kicker: "Let inconsistencies happen, fix them later",
+      blocks: [
+        { type: "p", text: "**fsck** runs before the file system is mounted and repairs metadata. It checks the superblock, rebuilds bitmaps from inodes, checks inode state (and clears bad ones), verifies link counts by walking the whole directory tree (moving orphans to `lost+found`), looks for duplicate block pointers and bad pointers, and checks directory entries like `.` and `..`." },
+        { type: "insight", tone: "warn", text: "fsck can't detect every problem (an inode pointing to garbage looks fine), and it must **scan the entire disk** to fix a problem caused by a handful of writes. On a large disk that takes many minutes or hours. Like searching your whole house for keys you dropped in the bedroom." },
+      ],
+    },
+    {
+      id: "journaling",
+      title: "Solution 2: journaling",
+      kicker: "Write-ahead logging",
+      blocks: [
+        { type: "p", text: "Borrowed from databases, **journaling** (write-ahead logging) first writes a note describing the update to a reserved area, the **journal**. If a crash happens during the real update, the note tells recovery exactly what to redo. ext3/ext4, XFS, NTFS and JFS all journal." },
+        { type: "steps", items: [
+          { title: "Journal write", text: "Write a transaction to the log: a **transaction begin (TxB)** block with a transaction ID and the final addresses, then the blocks themselves (**physical logging**: I[v2], B[v2], Db)." },
+          { title: "Journal commit", text: "Wait for those writes, then write a **transaction end (TxE)** block. The disk guarantees a 512-byte write is atomic, so TxE either fully exists or doesn't. Don't issue TxE together with the rest: the disk may reorder writes and commit TxE before the data. (ext4 alternatively puts a **checksum** in the commit block.)" },
+          { title: "Checkpoint", text: "Write the blocks to their final locations on disk." },
+          { title: "Free", text: "Later, mark the transaction free in a **journal superblock** so the space in the circular log can be reused." },
+        ] },
+        { type: "p", text: "**Recovery:** after a crash, scan the journal. Transactions without a valid TxE are discarded. Committed transactions are **replayed** in order (**redo logging**). Replaying a transaction that was already checkpointed is harmless, just redundant. To cut overhead, systems **batch** many updates into one global transaction, buffered in memory for a few seconds." },
+        { type: "widget", name: "JournalingSim" },
+      ],
+    },
+    {
+      id: "ordered",
+      title: "Metadata journaling and tricky cases",
+      kicker: "Not writing everything twice",
+      blocks: [
+        { type: "p", text: "Data journaling writes every data block twice, halving write bandwidth. **Ordered (metadata) journaling** logs only metadata. The rule: **write the data block to disk before committing the metadata that points to it**. Then a pointer never refers to garbage. ext3's default ordered mode works this way; a less safe writeback mode drops the ordering." },
+        { type: "list", items: [
+          "**Block reuse:** a directory block is journaled, the directory is deleted and its block reused for a user file's data. Replaying the old journal entry would overwrite the user data. ext3 adds **revoke** records that stop replay of revoked blocks.",
+          "**Timeline:** data and TxB/metadata can be issued together; TxE must wait for both; checkpoint after commit.",
+        ] },
+        { type: "terms", items: [
+          { term: "Soft updates", def: "Carefully order every write so the disk never becomes inconsistent. Requires deep knowledge of every file system structure." },
+          { term: "Copy-on-write (COW)", def: "Never overwrite in place; write new versions elsewhere and atomically switch the root pointer (ZFS, btrfs, LFS)." },
+          { term: "Backpointer-based consistency", def: "Data blocks point back to their inode so a mismatch can be detected." },
+          { term: "Optimistic crash consistency", def: "Issue as many writes as possible at once and use checksums to detect incomplete transactions." },
+        ] },
+        { type: "insight", tone: "interview", text: "Write-ahead logging shows up everywhere in system design: database WALs, Kafka's log, Raft's replicated log, and the redo logs in key-value stores. The core idea is identical: append the intent durably, then apply it, and replay on recovery. Being able to connect file system journaling to a database WAL is a strong signal." },
+      ],
+    },
+  ],
+  takeaways: [
+    "One file append updates the data block, inode and bitmap; a crash in between can leave the disk inconsistent.",
+    "fsck repairs metadata by scanning the whole disk, which is too slow for large disks.",
+    "Journaling writes a transaction (TxB, blocks, TxE) to a log first, then checkpoints, then frees it.",
+    "Recovery replays committed transactions and ignores uncommitted ones.",
+    "Ordered metadata journaling writes data first and logs only metadata, avoiding double writes.",
+  ],
+  quiz: [
+    { q: "Only the inode update reaches disk before a crash. What's wrong?", options: ["Nothing", "The inode points to a block with garbage and the bitmap disagrees", "The data is duplicated", "Only space is leaked"], answer: 1, why: "Metadata is inconsistent and points at old contents." },
+    { q: "Why is fsck too slow for large disks?", options: ["It's single-threaded", "It scans all metadata on the whole disk, even if only a few writes were in progress", "It needs the network", "It rewrites every file"], answer: 1, why: "The work is proportional to disk size, not to the amount of damage." },
+    { q: "Why must TxE be written only after the rest of the transaction completes?", options: ["To save space", "The disk might reorder writes and commit TxE before the data, making a garbage transaction look valid", "TxE is large", "For speed"], answer: 1, why: "A barrier ensures everything before TxE is durable first." },
+    { q: "During recovery, what happens to a transaction that has TxB but no TxE?", options: ["It's replayed", "It's ignored", "fsck runs", "The disk is reformatted"], answer: 1, why: "It never committed, so it's as if it never happened." },
+    { q: "In ordered metadata journaling, what's written before the commit?", options: ["Nothing", "The data block to its final location, plus TxB and metadata in the journal", "Only TxE", "The checkpoint"], answer: 1, why: "Data first ensures committed metadata never points to garbage." },
+    { q: "Why might data journaling be avoided?", options: ["It's unsafe", "It writes all data twice, roughly halving write bandwidth", "It can't recover", "It needs special disks"], answer: 1, why: "Metadata journaling is the common default." },
+    { q: "What problem do revoke records solve?", options: ["Lost writes", "Replaying an old journaled block over a block that was since reused for user data", "Torn writes", "Slow checkpoints"], answer: 1, why: "Recovery skips revoked blocks." },
+  ],
+};

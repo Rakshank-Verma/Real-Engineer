@@ -122,6 +122,35 @@ const paths = {
       <path d="m8.5 7.5 4 2.5-4 2.5Z" />
     </>
   ),
+  // Operating-systems kinds.
+  cpu: (
+    <>
+      <rect x="5" y="5" width="10" height="10" rx="1.5" />
+      <rect x="8" y="8" width="4" height="4" />
+      <path d="M8 2.5V5M12 2.5V5M8 15v2.5M12 15v2.5M2.5 8H5M2.5 12H5M15 8h2.5M15 12h2.5" />
+    </>
+  ),
+  memory: (
+    <>
+      <rect x="2.5" y="6" width="15" height="8" rx="1.2" />
+      <path d="M5.5 9h1.5v2H5.5ZM9.2 9h1.6v2H9.2ZM13 9h1.5v2H13ZM5 14v2.5M8.3 14v2.5M11.7 14v2.5M15 14v2.5" />
+    </>
+  ),
+  disk: (
+    <>
+      <circle cx="10" cy="10" r="7.5" />
+      <circle cx="10" cy="10" r="2" />
+      <path d="m11.5 11.5 4 4" />
+    </>
+  ),
+  process: (
+    <>
+      <rect x="3" y="3.5" width="14" height="13" rx="1.8" />
+      <path d="M3 7.5h14M6 11h4M6 13.5h6" />
+    </>
+  ),
+  thread: <path d="M4 3.5c4 2 -2 4.5 2 6.5s-2 4.5 2 6.5M10 3.5c4 2 -2 4.5 2 6.5s-2 4.5 2 6.5M16 3.5v13" />,
+  kernel: <path d="M10 2.5 16.5 5v4.8c0 3.9-2.7 6.6-6.5 7.7-3.8-1.1-6.5-3.8-6.5-7.7V5Z M7.3 10l1.9 1.9 3.6-3.8" />,
 };
 
 export default function NodeIcon({ kind, ...props }) {
@@ -161,4 +190,10 @@ export const kindTone = {
   trophy: "amber",
   bank: "green",
   ledger: "green",
+  cpu: "violet",
+  memory: "amber",
+  disk: "green",
+  process: "blue",
+  thread: "blue",
+  kernel: "rose",
 };

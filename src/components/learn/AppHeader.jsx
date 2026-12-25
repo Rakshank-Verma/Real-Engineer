@@ -1,6 +1,7 @@
 import { Link, NavLink } from "react-router-dom";
 import ThemeToggle from "../ThemeToggle.jsx";
 import useTheme from "../../hooks/useTheme.js";
+import { tracks } from "../../data/course.js";
 
 export function Brand({ to = "/" }) {
   return (
@@ -27,8 +28,10 @@ export default function AppHeader({ onMenu, menuOpen }) {
           )}
           <Brand />
           <nav className="app-nav" aria-label="Main">
-            <NavLink to="/learn" end>Course</NavLink>
-            <NavLink to="/">About</NavLink>
+            {tracks.map((t) => (
+              <NavLink to={t.path} key={t.id}>{t.title}</NavLink>
+            ))}
+            <NavLink to="/" end>About</NavLink>
           </nav>
         </div>
         <div className="app-header-right">

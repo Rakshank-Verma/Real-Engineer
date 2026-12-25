@@ -4216,3 +4216,59 @@
 div:first-child > .recap-module {
   margin-top: 0;
 }
+
+/* ---------- Tracks ---------- */
+.sidebar-track {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 14px;
+  border-bottom: 1px solid var(--line);
+  padding: 4px 10px 12px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.sidebar-track span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sidebar-track:hover {
+  color: var(--accent);
+}
+
+/* On phones the header nav is hidden, so the course page shows its own track switch. */
+.track-tabs {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .track-tabs {
+    display: flex;
+    gap: 4px;
+    margin: 0 0 18px;
+    border-radius: 10px;
+    padding: 4px;
+    background: var(--bg-sunken);
+  }
+
+  .track-tabs a {
+    flex: 1;
+    border-radius: 7px;
+    padding: 8px 10px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .track-tabs a.active {
+    background: var(--surface);
+    box-shadow: var(--shadow-sm, 0 1px 2px rgb(0 0 0 / 0.08));
+    color: var(--ink);
+  }
+}

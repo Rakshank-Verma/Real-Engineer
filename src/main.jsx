@@ -8,6 +8,8 @@ import "./styles/global.css";
 import "./styles/tokens.css";
 import "./styles/learn.css";
 import "./styles/learn-v2.css";
+import "./styles/learn-net.css";
+import "./styles/learn-os.css";
 
 // Chapter progress is no longer tracked; drop what older versions saved.
 try {

@@ -20,8 +20,12 @@ export default function App() {
     <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
         <Route path="/" element={<PageTransition><Landing /></PageTransition>} />
-        <Route path="/learn" element={<PageTransition><Lazy><Course /></Lazy></PageTransition>} />
-        <Route path="/learn/:chapterId" element={<PageTransition><Lazy><Chapter /></Lazy></PageTransition>} />
+        <Route path="/learn" element={<PageTransition><Lazy><Course trackId="system-design" /></Lazy></PageTransition>} />
+        <Route path="/learn/:chapterId" element={<PageTransition><Lazy><Chapter trackId="system-design" /></Lazy></PageTransition>} />
+        <Route path="/networking" element={<PageTransition><Lazy><Course trackId="networking" /></Lazy></PageTransition>} />
+        <Route path="/networking/:chapterId" element={<PageTransition><Lazy><Chapter trackId="networking" /></Lazy></PageTransition>} />
+        <Route path="/os" element={<PageTransition><Lazy><Course trackId="operating-systems" /></Lazy></PageTransition>} />
+        <Route path="/os/:chapterId" element={<PageTransition><Lazy><Chapter trackId="operating-systems" /></Lazy></PageTransition>} />
         <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
       </Routes>
     </AnimatePresence>
